@@ -1,6 +1,7 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace SystemRezerwacji.Models
 {
@@ -12,7 +13,9 @@ namespace SystemRezerwacji.Models
         [Required]
         public int AccommodationUnitId { get; set; }
 
+
         [ForeignKey("AccommodationUnitId")]
+        [ValidateNever]
         public AccommodationUnit AccommodationUnit { get; set; }
 
         [Required(ErrorMessage = "Imię jest wymagane.")]
@@ -42,6 +45,7 @@ namespace SystemRezerwacji.Models
         [Display(Name = "Data wymeldowania")]
         public DateTime EndDate { get; set; }
 
+        [Column(TypeName = "decimal(18, 2)")]
         [DataType(DataType.Currency)]
         [Display(Name = "Całkowity koszt")]
         public decimal TotalPrice { get; set; }
