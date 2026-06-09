@@ -1,0 +1,101 @@
+@model IEnumerable<SystemRezerwacji.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+@if (TempData["ReservationSuccess"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+        <strong>Sukces!</strong> @TempData["ReservationSuccess"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+    </div>
+}
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.AccommodationUnitId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.AccommodationUnit)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GuestFirstName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GuestLastName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GuestEmail)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.GuestPhone)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.StartDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.EndDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TotalPrice)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Status)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CreatedAt)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.AccommodationUnitId)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.AccommodationUnit)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestFirstName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestLastName)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestEmail)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.GuestPhone)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.StartDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.EndDate)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.TotalPrice)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.Status)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.CreatedAt)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
