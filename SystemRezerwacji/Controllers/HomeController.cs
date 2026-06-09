@@ -1,14 +1,31 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Linq;
+using SystemRezerwacji.Data;
 using SystemRezerwacji.Models;
 
 namespace SystemRezerwacji.Controllers
 {
     public class HomeController : Controller
     {
-        public IActionResult Index()
+
+        private readonly ApplicationDbContext _context;
+
+
+        public HomeController(ApplicationDbContext context)
         {
-            return View();
+            _context = context;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var activeUnits = await _context.AccommodationUnits
+                .Where(u => u.IsActive)
+                .ToListAsync();
+
+            return View(activeUnits);
         }
 
         public IActionResult Privacy()

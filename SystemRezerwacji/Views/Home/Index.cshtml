@@ -1,8 +1,44 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model IEnumerable<SystemRezerwacji.Models.AccommodationUnit>
+
+@{
+    ViewData["Title"] = "Strona Główna";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="text-center mb-5 mt-4">
+    <h1 class="display-4 fw-bold">Witaj w naszym resorcie!</h1>
+    <p class="lead text-muted">Wybierz idealne miejsce na swój wypoczynek.</p>
+</div>
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var item in Model)
+    {
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0">
+
+                @if (string.IsNullOrEmpty(item.MainImageUrl))
+                {
+                    <img src="https://via.placeholder.com/400x250?text=Brak+zdj%C4%99cia" class="card-img-top" alt="Brak zdjęcia" style="height: 250px; object-fit: cover;">
+                }
+                else
+                {
+                    <img src="@item.MainImageUrl" class="card-img-top" alt="@item.Name" style="height: 250px; object-fit: cover;">
+                }
+
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">@item.Name</h5>
+                    <h6 class="card-subtitle mb-3 text-muted">
+                        <i class="bi bi-house-door"></i> @(item.Type == SystemRezerwacji.Models.UnitType.Cottage ? "Cały Domek" : "Pokój prywatny")
+                        • Max @item.Capacity os.
+                    </h6>
+                    <p class="card-text text-truncate">@item.Description</p>
+                </div>
+
+                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center pb-3">
+                    <span class="fs-5 fw-bold text-success">@item.PricePerNight.ToString("C") / noc</span>
+
+                    <a asp-controller="Reservations" asp-action="Create" asp-route-AccommodationUnitId="@item.Id" class="btn btn-primary px-4 rounded-pill">Rezerwuj</a>
+                </div>
+            </div>
+        </div>
+    }
 </div>
