@@ -1,94 +1,84 @@
 @model SystemRezerwacji.Models.Reservation
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Szczegóły Rezerwacji";
 }
 
-<h1>Details</h1>
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Szczegóły Rezerwacji #@Model.Id</h1>
+        <a asp-action="Index" class="btn btn-outline-secondary">← Powrót do listy</a>
+    </div>
 
-<div>
-    <h4>Reservation</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AccommodationUnitId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AccommodationUnitId)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AccommodationUnit)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AccommodationUnit)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GuestFirstName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GuestFirstName)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GuestLastName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GuestLastName)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GuestEmail)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GuestEmail)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GuestPhone)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GuestPhone)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.StartDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.StartDate)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.EndDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.EndDate)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.TotalPrice)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.TotalPrice)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-    </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CreatedAt)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CreatedAt)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="card-title mb-0">Parametry Pobytu</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Zarezerwowany obiekt:</div>
+                        <div class="col-sm-8 fw-bold text-primary fs-5">@Model.AccommodationUnit?.Name</div>
+                    </div>
+                    <hr />
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Data zameldowania:</div>
+                        <div class="col-sm-8 fw-semibold">@Model.StartDate.ToLongDateString()</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Data wymeldowania:</div>
+                        <div class="col-sm-8 fw-semibold">@Model.EndDate.ToLongDateString()</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Długość pobytu:</div>
+                        <div class="col-sm-8 fw-semibold">@((Model.EndDate.Date - Model.StartDate.Date).Days) nocy</div>
+                    </div>
+                    <hr />
+                    <div class="row mb-3">
+                        <div class="col-sm-4 text-muted">Dane gościa:</div>
+                        <div class="col-sm-8">
+                            <div class="fw-bold">@Model.GuestFirstName @Model.GuestLastName</div>
+                            <div>Email: <a href="mailto:@Model.GuestEmail">@Model.GuestEmail</a></div>
+                            <div>Telefon: @Model.GuestPhone</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4 border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">Podsumowanie</h5>
+                </div>
+                <div class="card-body text-center py-4">
+                    <div class="text-muted small mb-1">Całkowity koszt pobytu</div>
+                    <div class="display-6 fw-bold text-success mb-3">@Model.TotalPrice.ToString("C")</div>
+
+                    <div class="text-muted small mb-1">Status rezerwacji</div>
+                    <div class="mb-3">
+                        @if (Model.Status == SystemRezerwacji.Models.ReservationStatus.Pending)
+                        {
+                            <span class="badge bg-warning text-dark px-3 py-2 fs-6">Oczekująca</span>
+                        }
+                        else if (Model.Status == SystemRezerwacji.Models.ReservationStatus.Confirmed)
+                        {
+                            <span class="badge bg-success px-3 py-2 fs-6">Potwierdzona</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger px-3 py-2 fs-6">Anulowana</span>
+                        }
+                    </div>
+
+                    <hr />
+                    <div class="text-muted small">
+                        Złożono w systemie:<br />
+                        <span class="fw-semibold text-dark">@Model.CreatedAt.ToString("g")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

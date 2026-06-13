@@ -24,7 +24,7 @@ public class ReservationsController : Controller
         return View(reservations);
     }
 
-    // GET: RESERVATIONS/Details/5
+    // GET: Reservations/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -33,7 +33,9 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.AccommodationUnit) 
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (reservation == null)
         {
             return NotFound();
@@ -74,7 +76,7 @@ public class ReservationsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,AccommodationUnitId,GuestFirstName,GuestLastName,GuestEmail,GuestPhone,StartDate,EndDate")] Reservation reservation)
     {
-        reservation.Status = ReservationStatus.Pending;
+        reservation.Status = SystemRezerwacji.Models.ReservationStatus.Pending;
         reservation.CreatedAt = DateTime.Now;
 
         if (ModelState.IsValid)
@@ -91,13 +93,27 @@ public class ReservationsController : Controller
                 }
                 else
                 {
-                    reservation.TotalPrice = days * unit.PricePerNight;
+                    // LOGIKA ANTY-OVERBOOKINGOWA
+                    bool isOverlapping = await _context.Reservations.AnyAsync(r =>
+                        r.AccommodationUnitId == reservation.AccommodationUnitId &&
+                        r.Status != SystemRezerwacji.Models.ReservationStatus.Cancelled &&
+                        r.StartDate < reservation.EndDate &&
+                        r.EndDate > reservation.StartDate);
 
-                    _context.Add(reservation);
-                    await _context.SaveChangesAsync();
+                    if (isOverlapping)
+                    {
+                        ModelState.AddModelError("", "Niestety, ten obiekt jest już zarezerwowany w wybranym terminie. Proszę wybrać inne daty.");
+                    }
+                    else
+                    {
+                        reservation.TotalPrice = days * unit.PricePerNight;
 
-                    TempData["ReservationSuccess"] = "Rezerwacja została złożona pomyślnie!";
-                    return RedirectToAction(nameof(Index));
+                        _context.Add(reservation);
+                        await _context.SaveChangesAsync();
+
+                        TempData["ReservationSuccess"] = "Rezerwacja została złożona pomyślnie!";
+                        return RedirectToAction(nameof(Index));
+                    }
                 }
             }
             else
@@ -107,10 +123,9 @@ public class ReservationsController : Controller
         }
 
         reservation.AccommodationUnit = await _context.AccommodationUnits.FindAsync(reservation.AccommodationUnitId);
-
         ViewBag.PricePerNight = reservation.AccommodationUnit != null ? reservation.AccommodationUnit.PricePerNight : 0;
-
         ViewData["AccommodationUnitId"] = new SelectList(_context.AccommodationUnits, "Id", "Name", reservation.AccommodationUnitId);
+
         return View(reservation);
     }
 
@@ -165,7 +180,7 @@ public class ReservationsController : Controller
         return View(reservation);
     }
 
-    // GET: RESERVATIONS/Delete/5
+    /// GET: Reservations/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -174,7 +189,9 @@ public class ReservationsController : Controller
         }
 
         var reservation = await _context.Reservations
+            .Include(r => r.AccommodationUnit) 
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (reservation == null)
         {
             return NotFound();
