@@ -14,10 +14,14 @@ public class ReservationsController : Controller
         _context = context;
     }
 
-    // GET: RESERVATIONS
-    public async Task<IActionResult> Index()    
+    // GET: Reservations
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Reservations.ToListAsync());
+        var reservations = await _context.Reservations
+            .Include(r => r.AccommodationUnit)
+            .ToListAsync();
+
+        return View(reservations);
     }
 
     // GET: RESERVATIONS/Details/5
@@ -38,15 +42,27 @@ public class ReservationsController : Controller
         return View(reservation);
     }
 
-    // GET: RESERVATIONS/Create
+    // GET: Reservations/Create
     public IActionResult Create(int? AccommodationUnitId)
     {
         if (AccommodationUnitId.HasValue)
         {
+            var unit = _context.AccommodationUnits.FirstOrDefault(u => u.Id == AccommodationUnitId.Value);
+            ViewBag.PricePerNight = unit != null ? unit.PricePerNight : 0;
+
+            var defaultReservation = new Reservation
+            {
+                AccommodationUnitId = AccommodationUnitId.Value,
+                AccommodationUnit = unit,
+                StartDate = DateTime.Today,              
+                EndDate = DateTime.Today.AddDays(1)      
+            };
+
             ViewData["AccommodationUnitId"] = new SelectList(_context.AccommodationUnits, "Id", "Name", AccommodationUnitId.Value);
-            var defaultReservation = new Reservation { AccommodationUnitId = AccommodationUnitId.Value };
             return View(defaultReservation);
         }
+
+        ViewBag.PricePerNight = 0;
         ViewData["AccommodationUnitId"] = new SelectList(_context.AccommodationUnits, "Id", "Name");
         return View();
     }
@@ -56,14 +72,45 @@ public class ReservationsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,AccommodationUnitId,AccommodationUnit,GuestFirstName,GuestLastName,GuestEmail,GuestPhone,StartDate,EndDate,TotalPrice,Status,CreatedAt")] Reservation reservation)
+    public async Task<IActionResult> Create([Bind("Id,AccommodationUnitId,GuestFirstName,GuestLastName,GuestEmail,GuestPhone,StartDate,EndDate")] Reservation reservation)
     {
+        reservation.Status = ReservationStatus.Pending;
+        reservation.CreatedAt = DateTime.Now;
+
         if (ModelState.IsValid)
         {
-            _context.Add(reservation);
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+            var unit = await _context.AccommodationUnits.FindAsync(reservation.AccommodationUnitId);
+
+            if (unit != null)
+            {
+                int days = (reservation.EndDate.Date - reservation.StartDate.Date).Days;
+
+                if (days <= 0)
+                {
+                    ModelState.AddModelError("", "Data wymeldowania musi być późniejsza niż data zameldowania.");
+                }
+                else
+                {
+                    reservation.TotalPrice = days * unit.PricePerNight;
+
+                    _context.Add(reservation);
+                    await _context.SaveChangesAsync();
+
+                    TempData["ReservationSuccess"] = "Rezerwacja została złożona pomyślnie!";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+            else
+            {
+                ModelState.AddModelError("", "Wybrany obiekt noclegowy nie istnieje.");
+            }
         }
+
+        reservation.AccommodationUnit = await _context.AccommodationUnits.FindAsync(reservation.AccommodationUnitId);
+
+        ViewBag.PricePerNight = reservation.AccommodationUnit != null ? reservation.AccommodationUnit.PricePerNight : 0;
+
+        ViewData["AccommodationUnitId"] = new SelectList(_context.AccommodationUnits, "Id", "Name", reservation.AccommodationUnitId);
         return View(reservation);
     }
 
@@ -154,5 +201,24 @@ public class ReservationsController : Controller
     private bool ReservationExists(int? id)
     {
         return _context.Reservations.Any(e => e.Id == id);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangeStatus(int id, SystemRezerwacji.Models.ReservationStatus newStatus)
+    {
+        var reservation = await _context.Reservations.FindAsync(id);
+        if (reservation == null)
+        {
+            return NotFound();
+        }
+
+        reservation.Status = newStatus;
+        await _context.SaveChangesAsync();
+
+        string statusPl = newStatus == SystemRezerwacji.Models.ReservationStatus.Confirmed ? "Zatwierdzona" : "Odrzucona";
+        TempData["ReservationSuccess"] = $"Pomyślnie zmieniono status rezerwacji na: {statusPl}.";
+
+        return RedirectToAction(nameof(Index));
     }
 }
