@@ -4,26 +4,16 @@
     ViewData["Title"] = "Create";
 }
 
-<h1>Create</h1>
+<h1>Nowa Rezerwacja</h1>
 
-<h4>Reservation</h4>
+<h4>Rezerwujesz: @Model.AccommodationUnit.Name</h4>
 <hr />
 <div class="row">
     <div class="col-md-4">
         <form asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="form-group">
-                <label asp-for="AccommodationUnitId" class="control-label"></label>
-                <input asp-for="AccommodationUnitId" class="form-control" />
-                <span asp-validation-for="AccommodationUnitId" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="AccommodationUnit" class="control-label"></label>
-                <input asp-for="AccommodationUnit" class="form-control" />
-                <span asp-validation-for="AccommodationUnit" class="text-danger"></span>
-            </div>
+            <input type="hidden" asp-for="AccommodationUnitId" />
 
             <div class="form-group">
                 <label asp-for="GuestFirstName" class="control-label"></label>
@@ -51,33 +41,22 @@
 
             <div class="form-group">
                 <label asp-for="StartDate" class="control-label"></label>
-                <input asp-for="StartDate" class="form-control" />
+                <input asp-for="StartDate" class="form-control" id="startDateInput" />
                 <span asp-validation-for="StartDate" class="text-danger"></span>
             </div>
 
             <div class="form-group">
                 <label asp-for="EndDate" class="control-label"></label>
-                <input asp-for="EndDate" class="form-control" />
+                <input asp-for="EndDate" class="form-control" id="endDateInput" />
                 <span asp-validation-for="EndDate" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="TotalPrice" class="control-label"></label>
-                <input asp-for="TotalPrice" class="form-control" />
+            <div class="form-group mb-3">
+                <label asp-for="TotalPrice" class="control-label fw-bold"></label>
+                <input asp-for="TotalPrice" class="form-control bg-light" readonly id="totalPriceInput" />
                 <span asp-validation-for="TotalPrice" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <input asp-for="Status" class="form-control" />
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-
-            <div class="form-group">
-                <label asp-for="CreatedAt" class="control-label"></label>
-                <input asp-for="CreatedAt" class="form-control" />
-                <span asp-validation-for="CreatedAt" class="text-danger"></span>
-            </div>
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>
@@ -88,3 +67,42 @@
 <div>
     <a asp-action="Index">Back to List</a>
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const startInput = document.getElementById("startDateInput");
+            const endInput = document.getElementById("endDateInput");
+            const priceInput = document.getElementById("totalPriceInput");
+
+            const pricePerNight = @Html.Raw(ViewBag.PricePerNight.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            function calculatePrice() {
+                const startStr = startInput.value;
+                const endStr = endInput.value;
+
+                if (startStr && endStr) {
+                    const start = new Date(startStr);
+                    const end = new Date(endStr);
+
+                    const differenceInTime = end.getTime() - start.getTime();
+                    const differenceInDays = differenceInTime / (1000 * 3600 * 24);
+
+                    if (differenceInDays > 0) {
+                        const total = differenceInDays * pricePerNight;
+                        priceInput.value = total.toFixed(2);
+                    } else {
+                        priceInput.value = "0.00";
+                    }
+                }
+            }
+
+            startInput.addEventListener("change", calculatePrice);
+            endInput.addEventListener("change", calculatePrice);
+        });
+    </script>
+}

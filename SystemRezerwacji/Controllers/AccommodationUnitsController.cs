@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SystemRezerwacji.Models;
 using SystemRezerwacji.Data;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 public class AccommodationUnitsController : Controller
 {
     private readonly ApplicationDbContext _context;

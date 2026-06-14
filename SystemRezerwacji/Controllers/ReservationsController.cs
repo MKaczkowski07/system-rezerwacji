@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using SystemRezerwacji.Data;
 using SystemRezerwacji.Models;
+using Microsoft.AspNetCore.Authorization;
 
+[Authorize]
 public class ReservationsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -45,6 +47,7 @@ public class ReservationsController : Controller
     }
 
     // GET: Reservations/Create
+    [AllowAnonymous]
     public IActionResult Create(int? AccommodationUnitId)
     {
         if (AccommodationUnitId.HasValue)
@@ -69,9 +72,11 @@ public class ReservationsController : Controller
         return View();
     }
 
+
     // POST: RESERVATIONS/Create
     // To protect from overposting attacks, enable the specific properties you want to bind to.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,AccommodationUnitId,GuestFirstName,GuestLastName,GuestEmail,GuestPhone,StartDate,EndDate")] Reservation reservation)
