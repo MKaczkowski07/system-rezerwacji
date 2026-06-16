@@ -116,8 +116,8 @@ public class ReservationsController : Controller
                         _context.Add(reservation);
                         await _context.SaveChangesAsync();
 
-                        TempData["ReservationSuccess"] = "Rezerwacja została złożona pomyślnie!";
-                        return RedirectToAction(nameof(Index));
+                        TempData["ReservationSuccess"] = "Dziękujemy! Twoja rezerwacja została złożona pomyślnie.";
+                        return RedirectToAction("Index", "Home");
                     }
                 }
             }
