@@ -1,23 +1,22 @@
 ﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
 
 <ul class="navbar-nav">
     @if (SignInManager.IsSignedIn(User))
     {
         <li class="nav-item d-flex align-items-center me-3">
-            <span class="text-secondary">Zalogowano jako: <strong>@User.Identity?.Name</strong></span>
+            <span class="badge bg-light text-dark">Widok Administratora</span>
         </li>
         <li class="nav-item">
             <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                <button type="submit" class="btn btn-outline-danger btn-sm mt-1">Wyloguj</button>
+                <button type="submit" class="btn btn-outline-light btn-sm mt-1">Wyloguj</button>
             </form>
         </li>
     }
     else
     {
         <li class="nav-item">
-            <a class="nav-link text-dark fw-bold" asp-area="Identity" asp-page="/Account/Login">Zaloguj (Admin)</a>
+            <a class="nav-link text-light opacity-50" asp-area="Identity" asp-page="/Account/Login">Admin</a>
         </li>
     }
 </ul>

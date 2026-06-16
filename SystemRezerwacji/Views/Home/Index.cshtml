@@ -1,44 +1,66 @@
-﻿@model IEnumerable<SystemRezerwacji.Models.AccommodationUnit>
-
-@{
+﻿@{
     ViewData["Title"] = "Strona Główna";
 }
 
-<div class="text-center mb-5 mt-4">
-    <h1 class="display-4 fw-bold">Witaj w naszym resorcie!</h1>
-    <p class="lead text-muted">Wybierz idealne miejsce na swój wypoczynek.</p>
+<div class="position-relative d-flex align-items-start justify-content-center pt-5" style="width: 100vw; position: relative; left: 50%; right: 50%; margin-left: -50vw; margin-right: -50vw; height: 65vh; min-height: 500px; background-image: url('/images/zdj_polozenie.png'); background-size: cover; background-position: center;">
+
+    <div class="position-absolute top-0 start-0 w-100 h-100" style="background-color: rgba(0, 0, 0, 0.4);"></div>
+
+    <div class="position-relative text-center text-white px-3 mt-4" style="z-index: 1;">
+        <h1 class="display-3 fw-bold mb-3" style="text-shadow: 2px 2px 6px rgba(0,0,0,0.8);">Witamy na Brzegu Spokoju</h1>
+        <p class="fs-4 mb-0" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">Idealne miejsce na Twój wymarzony wypoczynek</p>
+    </div>
 </div>
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    @foreach (var item in Model)
+<div class="container text-center py-5">
+    @if (TempData["ReservationSuccess"] != null)
     {
-        <div class="col">
-            <div class="card h-100 shadow-sm border-0">
-
-                @if (string.IsNullOrEmpty(item.MainImageUrl))
-                {
-                    <img src="https://via.placeholder.com/400x250?text=Brak+zdj%C4%99cia" class="card-img-top" alt="Brak zdjęcia" style="height: 250px; object-fit: cover;">
-                }
-                else
-                {
-                    <img src="@item.MainImageUrl" class="card-img-top" alt="@item.Name" style="height: 250px; object-fit: cover;">
-                }
-
-                <div class="card-body">
-                    <h5 class="card-title fw-bold">@item.Name</h5>
-                    <h6 class="card-subtitle mb-3 text-muted">
-                        <i class="bi bi-house-door"></i> @(item.Type == SystemRezerwacji.Models.UnitType.Cottage ? "Cały Domek" : "Pokój prywatny")
-                        • Max @item.Capacity os.
-                    </h6>
-                    <p class="card-text text-truncate">@item.Description</p>
-                </div>
-
-                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center pb-3">
-                    <span class="fs-5 fw-bold text-success">@item.PricePerNight.ToString("C") / noc</span>
-
-                    <a asp-controller="Reservations" asp-action="Create" asp-route-AccommodationUnitId="@item.Id" class="btn btn-primary px-4 rounded-pill">Rezerwuj</a>
-                </div>
+        <div class="container mt-4">
+            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                <strong>Sukces!</strong> @TempData["ReservationSuccess"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
             </div>
         </div>
     }
+    <h2 class="fw-bold mb-3">Odkryj spokój i naturę</h2>
+    <p class="lead text-muted mx-auto" style="max-width: 800px;">
+        Zapraszamy do naszych komfortowych domków. Zapewniamy doskonałe warunki do relaksu z dala od miejskiego zgiełku. Zarezerwuj swój pobyt już dziś!
+    </p>
+</div>
+
+<div class="container mb-5">
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+                    @if (string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="https://via.placeholder.com/400x250?text=Brak+zdj%C4%99cia" class="card-img-top" alt="Brak zdjęcia" style="height: 250px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <img src="@item.ImageUrl" class="card-img-top" alt="@item.Name" style="height: 250px; object-fit: cover;">
+                    }
+
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@item.Name</h5>
+                        <h6 class="card-subtitle mb-3 text-muted">
+                            <i class="bi bi-house-door"></i> @(item.Type == SystemRezerwacji.Models.UnitType.Cottage ? "Cały Domek" : "Pokój prywatny")
+                            • Max @item.Capacity os.
+                        </h6>
+                        <p class="card-text text-muted" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">@item.ShortDescription</p>
+                    </div>
+
+                    <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center pb-3">
+                        <span class="fs-5 fw-bold text-success">@item.PricePerNight.ToString("C")</span>
+                        <div>
+                            <a asp-controller="Home" asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-primary px-3 rounded-pill me-1">Szczegóły</a>
+                            <a asp-controller="Reservations" asp-action="Create" asp-route-AccommodationUnitId="@item.Id" class="btn btn-primary px-3 rounded-pill">Rezerwuj</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 </div>

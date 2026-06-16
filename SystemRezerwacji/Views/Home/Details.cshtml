@@ -1,0 +1,54 @@
+﻿@model SystemRezerwacji.Models.AccommodationUnit
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-5">
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary mb-4 rounded-pill">
+        <i class="bi bi-arrow-left"></i> Powrót do oferty
+    </a>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/800x500?text=Brak+zdjęcia" : Model.ImageUrl)" class="img-fluid rounded shadow-sm w-100 mb-3" style="max-height: 500px; object-fit: cover;" alt="@Model.Name" />
+
+            <div class="row g-2">
+                @if (!string.IsNullOrEmpty(Model.InteriorImage1Url))
+                {
+                    <div class="col-6">
+                        <img src="@Model.InteriorImage1Url" class="img-fluid rounded shadow-sm w-100" style="height: 250px; object-fit: cover;" alt="Wnętrze 1" />
+                    </div>
+                }
+                @if (!string.IsNullOrEmpty(Model.InteriorImage2Url))
+                {
+                    <div class="col-6">
+                        <img src="@Model.InteriorImage2Url" class="img-fluid rounded shadow-sm w-100" style="height: 250px; object-fit: cover;" alt="Wnętrze 2" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-5 px-lg-4">
+            <div class="p-4 bg-light rounded shadow-sm border">
+                <h1 class="fw-bold mb-1">@Model.Name</h1>
+                <p class="text-muted mb-4 fs-5">
+                    <i class="bi bi-house-door"></i> @(Model.Type == SystemRezerwacji.Models.UnitType.Cottage ? "Cały Domek" : "Pokój prywatny") • Max @Model.Capacity os.
+                </p>
+
+                <h4 class="fw-bold mb-3">Opis obiektu</h4>
+                <p class="mb-4 text-secondary" style="line-height: 1.8; text-align: justify;">@Model.Description</p>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <span class="text-muted fs-5">Cena za noc:</span>
+                    <span class="fs-2 fw-bold text-success">@Model.PricePerNight.ToString("C")</span>
+                </div>
+
+                <a asp-controller="Reservations" asp-action="Create" asp-route-AccommodationUnitId="@Model.Id" class="btn btn-primary btn-lg w-100 rounded-pill shadow">
+                    Zarezerwuj ten obiekt
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
