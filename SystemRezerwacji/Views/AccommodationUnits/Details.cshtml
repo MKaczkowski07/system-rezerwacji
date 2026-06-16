@@ -45,12 +45,19 @@
             @Html.DisplayFor(model => model.PricePerNight)
         </dd>
     </dl>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.MainImageUrl)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.MainImageUrl)
-        </dd>
+    <dt class="col-sm-2">
+        @Html.DisplayNameFor(model => model.ImageUrl)
+    </dt>
+    <dd class="col-sm-10">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="Zdjęcie obiektu" class="img-thumbnail" style="max-width: 200px; height: auto;" />
+        }
+        else
+        {
+            <span class="text-muted small">Brak zdjęcia</span>
+        }
+    </dd>
     </dl>
         <dt class = "col-sm-2">
             @Html.DisplayNameFor(model => model.IsActive)

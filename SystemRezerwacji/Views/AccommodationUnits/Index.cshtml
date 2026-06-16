@@ -5,6 +5,7 @@
 }
 
 <h1>Zarządzanie Obiektami</h1>
+
 @if (TempData["SuccessMessage"] != null)
 {
     <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
@@ -12,13 +13,24 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
     </div>
 }
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mt-3" role="alert">
+        <strong>Błąd operacji!</strong> @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Zamknij"></button>
+    </div>
+}
+
 <p>
     <a asp-action="Create" class="btn btn-primary">Dodaj nowy obiekt</a>
 </p>
-<table class="table table-striped">
+
+<table class="table table-striped align-middle">
     <thead>
         <tr>
             <th>@Html.DisplayNameFor(model => model.Name)</th>
+            <th>Zdjęcie</th>
             <th>@Html.DisplayNameFor(model => model.Type)</th>
             <th>@Html.DisplayNameFor(model => model.Capacity)</th>
             <th>@Html.DisplayNameFor(model => model.PricePerNight)</th>
@@ -31,6 +43,16 @@
         {
             <tr>
                 <td class="fw-bold">@Html.DisplayFor(modelItem => item.Name)</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="Zdjęcie obiektu" class="img-thumbnail shadow-sm" style="max-width: 100px; height: auto;" />
+                    }
+                    else
+                    {
+                        <span class="text-muted small">Brak</span>
+                    }
+                </td>
                 <td>@(item.Type == SystemRezerwacji.Models.UnitType.Cottage ? "Domek" : "Pokój")</td>
                 <td>@Html.DisplayFor(modelItem => item.Capacity)</td>
                 <td>@Html.DisplayFor(modelItem => item.PricePerNight)</td>
@@ -41,14 +63,13 @@
                     }
                     else
                     {
-
                         <span class="badge bg-danger">Nie</span>
                     }
                 </td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edytuj</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Szczegóły</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Usuń</a>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Szczegóły</a>
+                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Usuń</a>
                 </td>
             </tr>
         }

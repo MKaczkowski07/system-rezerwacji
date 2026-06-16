@@ -19,9 +19,15 @@
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
+            <div class="form-group mb-3">
+                <label asp-for="ShortDescription" class="control-label"></label>
+                <input asp-for="ShortDescription" class="form-control" />
+                <span asp-validation-for="ShortDescription" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
                 <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
+                <textarea asp-for="Description" class="form-control" rows="5"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
@@ -43,10 +49,22 @@
                 <span asp-validation-for="PricePerNight" class="text-danger"></span>
             </div>
 
-            <div class="form-group">
-                <label asp-for="MainImageUrl" class="control-label"></label>
-                <input asp-for="MainImageUrl" class="form-control" />
-                <span asp-validation-for="MainImageUrl" class="text-danger"></span>
+            <div class="form-group mb-3">
+                <label asp-for="ImageUrl" class="control-label"></label>
+                <input asp-for="ImageUrl" class="form-control" />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="InteriorImage1Url" class="control-label"></label>
+                <input asp-for="InteriorImage1Url" class="form-control" placeholder="/images/wnetrze1.jpg" />
+                <span asp-validation-for="InteriorImage1Url" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="InteriorImage2Url" class="control-label"></label>
+                <input asp-for="InteriorImage2Url" class="form-control" placeholder="/images/wnetrze2.jpg" />
+                <span asp-validation-for="InteriorImage2Url" class="text-danger"></span>
             </div>
 
             <div class="form-group">
