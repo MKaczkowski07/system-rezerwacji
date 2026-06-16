@@ -16,7 +16,11 @@ namespace SystemRezerwacji.Models
         public string Name { get; set; }
 
         [ValidateNever]
-        [Display(Name = "Opis")]
+        [Display(Name = "Krótki opis (na kafelek)")]
+        public string ShortDescription { get; set; }
+
+        [ValidateNever]
+        [Display(Name = "Pełny opis (na stronę szczegółów)")]
         public string Description { get; set; }
 
         [Required]
@@ -34,8 +38,17 @@ namespace SystemRezerwacji.Models
         public decimal PricePerNight { get; set; }
 
         [ValidateNever]
-        [Display(Name = "Zdjęcie główne (URL)")]
-        public string MainImageUrl { get; set; }
+        [Display(Name = "Zdjęcie główne (zewnętrzne)")]
+        public string ImageUrl { get; set; }
+
+        [ValidateNever]
+        [Display(Name = "Zdjęcie wnętrza 1 (np. /images/sypialnia1.jpg)")]
+        public string InteriorImage1Url { get; set; }
+
+        [ValidateNever]
+        [Display(Name = "Zdjęcie wnętrza 2 (np. /images/lazienka1.jpg)")]
+        public string InteriorImage2Url { get; set; }
+
 
         [Display(Name = "Dostępny w ofercie")]
         public bool IsActive { get; set; } = true;

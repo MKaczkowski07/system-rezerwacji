@@ -50,7 +50,7 @@ public class AccommodationUnitsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Description,Type,Capacity,PricePerNight,MainImageUrl,IsActive,Reservations")] AccommodationUnit accommodationunit)
+    public async Task<IActionResult> Create([Bind("Id,Name,Description,ShortDescription,Type,Capacity,PricePerNight,ImageUrl,InteriorImage1Url,InteriorImage2Url,IsActive")] AccommodationUnit accommodationunit)
     {
         if (ModelState.IsValid)
         {
@@ -84,7 +84,7 @@ public class AccommodationUnitsController : Controller
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,Type,Capacity,PricePerNight,MainImageUrl,IsActive,Reservations")] AccommodationUnit accommodationunit)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Description,ShortDescription,Type,Capacity,PricePerNight,ImageUrl,InteriorImage1Url,InteriorImage2Url,IsActive")] AccommodationUnit accommodationunit)
     {
         if (id != accommodationunit.Id)
         {
@@ -132,18 +132,27 @@ public class AccommodationUnitsController : Controller
         return View(accommodationunit);
     }
 
-    // POST: ACCOMMODATIONUNITS/Delete/5
+    // POST: AccommodationUnits/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var accommodationunit = await _context.AccommodationUnits.FindAsync(id);
-        if (accommodationunit != null)
+        bool hasReservations = await _context.Reservations.AnyAsync(r => r.AccommodationUnitId == id);
+
+        if (hasReservations)
         {
-            _context.AccommodationUnits.Remove(accommodationunit);
+            TempData["ErrorMessage"] = "Zablokowano: Nie można usunąć tego obiektu, ponieważ posiada historię rezerwacji. Zamiast tego edytuj go i zmień status na 'Nieaktywny'.";
+            return RedirectToAction(nameof(Index));
         }
 
-        await _context.SaveChangesAsync();
+        var accommodationUnit = await _context.AccommodationUnits.FindAsync(id);
+        if (accommodationUnit != null)
+        {
+            _context.AccommodationUnits.Remove(accommodationUnit);
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = "Obiekt został pomyślnie i bezpiecznie usunięty.";
+        }
+
         return RedirectToAction(nameof(Index));
     }
 
